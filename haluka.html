@@ -54,7 +54,15 @@ label{font-weight:700;font-size:14px}
 
 <div id="routeBox" style="display:none">
 <div class="card"><b id="count"></b><p style="margin:4px 0;color:#666;font-size:13px">המסלול מסודר אוטומטית צפון ⬆️ לדרום ⬇️. אפשר להזיז נקודות עם ⬆️ ⬇️ באמצע הקו.</p></div>
-<div id="list"></div>
+<div class="card" id="summaryCard" style="background:#eaffea;border:2px solid #25D366">
+<b id="summaryTitle">נשארו 0 נקודות</b>
+<div id="progressBar" style="background:#ddd;height:14px;border-radius:10px;margin:8px 0;overflow:hidden">
+<div id="progressFill" style="background:#25D366;height:100%;width:0%"></div>
+</div>
+<div id="remainingList" style="font-size:14px;color:#333"></div>
+<button class="btn btn-green" onclick="sendSummary()" style="margin-top:10px">📋 שלח סיכום למשק</button>
+</div>
+  <div id="list"></div>
 </div>
 
 <div class="bar" id="bar">
@@ -86,7 +94,16 @@ sortAuto();
 let done=points.filter(p=>p.done).length;
 document.getElementById('status').innerText=points.length?`המסלול: ${done}/${points.length} הורדו ✅`:'מסלול חדש';
 document.getElementById('count').innerText=points.length?`${points.length} נקודות • ${done} הורדו`:'אין עדיין נקודות. המשק מוסיף למעלה.';
-document.getElementById('preview').innerHTML=points.map((p,i)=>`<div>• ${i+1}. ${p.store} - ${p.city}, ${p.addr}</div>`).join('')||'עדיין ריק';
+let left = points.length - done;
+let pct = points.length ? Math.round(done/points.length*100) : 0;
+let sumTitle = document.getElementById('summaryTitle');
+if(sumTitle){
+  sumTitle.innerText = points.length ? (left===0 ? '🎉 סיימת את כל המסלול!' : `נשארו לך ${left} נקודות • הורדת ${done} מתוך ${points.length}`) : 'אין עדיין נקודות';
+  document.getElementById('progressFill').style.width = pct + '%';
+  let rem = points.filter(p=>!p.done);
+  document.getElementById('remainingList').innerHTML = rem.length ? '<b>נשאר להוריד:</b><br>' + rem.map((p,i)=>`• ${p.store} - ${p.city}`).join('<br>') : 'הכל הורד ✅';
+}
+  document.getElementById('preview').innerHTML=points.map((p,i)=>`<div>• ${i+1}. ${p.store} - ${p.city}, ${p.addr}</div>`).join('')||'עדיין ריק';
 document.getElementById('list').innerHTML=points.map((p,i)=>`
 <div class="point ${p.done?'done':''}"><div class="num">${i+1}</div>
 <h3>${p.store}</h3><p>📍 ${p.city}, ${p.addr}</p><p>👤 ${p.contact} • 📞 ${p.phone}</p><p>📦 <b>${p.items}</b></p>
@@ -105,7 +122,15 @@ function call(i){window.location.href='tel:'+points[i].phone;}
 function getLink(){let b=btoa(unescape(encodeURIComponent(JSON.stringify(points))));return location.origin+location.pathname+'?driver=1#d='+b;}
 function sendWA(){if(!points.length){alert('אין נקודות לשלוח');return}let txt='🚚 מסלול חלוקה - סוס טוס\n\n'+points.map((p,i)=>`${i+1}. ${p.store} - ${p.city}, ${p.addr}\n👤 ${p.contact} ${p.phone}\n📦 ${p.items}`).join('\n\n')+'\n\n🔗 פתח מסלול באפליקציה:\n'+getLink();window.open('https://wa.me/?text='+encodeURIComponent(txt));}
 function copyLink(){navigator.clipboard.writeText(getLink());alert('הקישור הועתק ✅');}
-// טעינה מקישור של וואצפ
+function sendSummary(){
+  let doneP = points.filter(p=>p.done);
+  let leftP = points.filter(p=>!p.done);
+  let txt = '📋 סיכום חלוקה - סוס טוס\n\n' + `✅ הורדו: ${doneP.length} מתוך ${points.length}\n` + `⏳ נשארו: ${leftP.length}\n\n`;
+  if(doneP.length) txt += '✅ הורדו:\n' + doneP.map(p=>`• ${p.store} - ${p.city}`).join('\n') + '\n\n';
+  if(leftP.length) txt += '⏳ נשארו:\n' + leftP.map(p=>`• ${p.store} - ${p.city}`).join('\n');
+  window.open('https://wa.me/?text='+encodeURIComponent(txt));
+}
+  // טעינה מקישור של וואצפ
 if(location.hash.startsWith('#d=')){try{points=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));save();show('route');}catch(e){}}
 render();
 </script>
