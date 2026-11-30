@@ -93,6 +93,7 @@ document.getElementById('list').innerHTML=points.map((p,i)=>`
 <div class="row"><button class="waze" onclick="waze(${i})">וויז 🧭</button><button class="call" onclick="call(${i})">חיוג 📞</button></div>
 <div class="row"><button class="updown" onclick="move(${i},-1)">⬆️ למעלה</button><button class="updown" onclick="move(${i},1)">⬇️ למטה</button></div>
 <div class="row"><button class="donebtn" onclick="toggle(${i})">${p.done?'↩️ בטל הורדה':'✅ הורדתי'}</button><button class="del" onclick="del(${i})">🗑️</button></div>
+${isDriver?'':'<button class="donebtn" onclick="editPoint('+i+')">✏️ ערוך</button>'}
 </div>`).join('');
 }
 function move(i,d){let j=i+d;if(j<0||j>=points.length)return;[points[i],points[j]]=[points[j],points[i]];manual=true;save();}
