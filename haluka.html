@@ -99,7 +99,8 @@ ${isDriver?'':'<button class="donebtn" onclick="editPoint('+i+')">✏️ ערו�
 function move(i,d){let j=i+d;if(j<0||j>=points.length)return;[points[i],points[j]]=[points[j],points[i]];manual=true;save();}
 function toggle(i){points[i].done=!points[i].done;save();}
 function del(i){if(confirm('למחוק נקודה זו?')){points.splice(i,1);save();}}
-function waze(i){let p=points[i];window.open('https://waze.com/ul?q='+encodeURIComponent(p.addr+', '+p.city));}
+function editPoint(i){let p=points[i];let s=prompt('שם חנות',p.store);if(s===null)return;let c=prompt('עיר',p.city);if(c===null)return;let a=prompt('כתובת',p.addr);if(a===null)return;let t=prompt('טלפון',p.phone||'');if(t===null)return;points[i]={...p,store:s.trim(),city:c.trim(),addr:a.trim(),phone:t.trim()};render();}
+  function waze(i){let p=points[i];window.open('https://waze.com/ul?q='+encodeURIComponent(p.addr+', '+p.city));}
 function call(i){window.location.href='tel:'+points[i].phone;}
 function getLink(){let b=btoa(unescape(encodeURIComponent(JSON.stringify(points))));return location.origin+location.pathname+'?driver=1#d='+b;}
 function sendWA(){if(!points.length){alert('אין נקודות לשלוח');return}let txt='🚚 מסלול חלוקה - סוס טוס\n\n'+points.map((p,i)=>`${i+1}. ${p.store} - ${p.city}, ${p.addr}\n👤 ${p.contact} ${p.phone}\n📦 ${p.items}`).join('\n\n')+'\n\n🔗 פתח מסלול באפליקציה:\n'+getLink();window.open('https://wa.me/?text='+encodeURIComponent(txt));}
