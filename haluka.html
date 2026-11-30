@@ -73,7 +73,17 @@ label{font-weight:700;font-size:14px}
 <script>
 let cityOrder=["קריית שמונה","חצור הגלילית","ראש פינה","צפת","טבריה","כרמיאל","עכו","נהריה","חיפה","קריות","נצרת","עפולה","אור עקיבא","קיסריה","חדרה","פרדס חנה","חריש","נתניה","הרצליה","תל אביב","רמת גן","ירושלים","ראשון לציון","רחובות","אשדוד","אשקלון","באר שבע","אילת"];
   const isDriver = location.search.includes('driver=1');
-  if(isDriver){document.getElementById('addBox').style.display='none';document.getElementById('bar').style.display='none';}
+if(isDriver){
+  setInterval(()=>{
+    let a=document.getElementById('addBox'); if(a) a.style.display='none';
+    let r=document.getElementById('routeBox'); if(r) r.style.display='block';
+    document.querySelectorAll('button').forEach(b=>{
+      let t=(b.innerText||'').trim();
+      if(t.includes('מחק')||t.includes('נקה')||t.includes('הסר')||t==='✕'||t==='X'||t.includes('🗑')||t.includes('❌')) b.style.display='none';
+    });
+    document.querySelectorAll('.del,.delete,.remove,[onclick*="del"],[onclick*="remove"],[onclick*="clear"]').forEach(el=>el.style.display='none');
+  },300);
+}
 let points=JSON.parse(localStorage.getItem('haluka')||'[]');
 let manual=false;
 function save(){localStorage.setItem('haluka',JSON.stringify(points));render();}
